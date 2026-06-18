@@ -3,8 +3,8 @@
  * Vehicle Assignments List Page
  */
 
-require_once dirname(__DIR__) . '/auth/auth_check.php';
-require_once dirname(__DIR__) . '/config/database.php';
+require_once __DIR__ . '/../auth/auth_check.php';
+require_once __DIR__ . '/../config/database.php';
 
 $page_title = 'Vehicle Assignments - Magerwa Vehicle Tracking';
 $error = '';
@@ -41,38 +41,38 @@ if (!empty($search)) {
 
 try {
     // Get total count
-    $stmt = $pdo->prepare('
-        SELECT COUNT(*) as total FROM vehicle_assignments va
-        INNER JOIN clients c ON va.client_id = c.id
-        INNER JOIN vehicles v ON va.vehicle_id = v.id' . $search_query
-    );
-    $stmt->execute($search_params);
+    if (!empty($search)) {
+        $stmt = $pdo->prepare('SELECT COUNT(*) as total FROM vehicle_assignments va INNER JOIN clients c ON va.client_id = c.id INNER JOIN vehicles v ON va.vehicle_id = v.id WHERE c.names LIKE ? OR va.plate_number LIKE ? OR v.model_name LIKE ?');
+        $stmt->execute($search_params);
+    } else {
+        $stmt = $pdo->prepare('SELECT COUNT(*) as total FROM vehicle_assignments va INNER JOIN clients c ON va.client_id = c.id INNER JOIN vehicles v ON va.vehicle_id = v.id');
+        $stmt->execute([]);
+    }
     $total_records = $stmt->fetch()['total'];
     $total_pages = ceil($total_records / $per_page);
 
     // Get assignments
-    $stmt = $pdo->prepare('
-        SELECT va.id, va.plate_number, va.assigned_at, c.names as client_name, v.model_name, v.chassis_number
-        FROM vehicle_assignments va
-        INNER JOIN clients c ON va.client_id = c.id
-        INNER JOIN vehicles v ON va.vehicle_id = v.id' . $search_query . '
-        ORDER BY va.assigned_at DESC LIMIT ? OFFSET ?
-    );
-    $stmt->execute(array_merge($search_params, [$per_page, $offset]));
+    if (!empty($search)) {
+        $stmt = $pdo->prepare('SELECT va.id, va.plate_number, va.assigned_at, c.names as client_name, v.model_name, v.chassis_number FROM vehicle_assignments va INNER JOIN clients c ON va.client_id = c.id INNER JOIN vehicles v ON va.vehicle_id = v.id WHERE c.names LIKE ? OR va.plate_number LIKE ? OR v.model_name LIKE ? ORDER BY va.assigned_at DESC LIMIT ? OFFSET ?');
+        $stmt->execute(array_merge($search_params, [$per_page, $offset]));
+    } else {
+        $stmt = $pdo->prepare('SELECT va.id, va.plate_number, va.assigned_at, c.names as client_name, v.model_name, v.chassis_number FROM vehicle_assignments va INNER JOIN clients c ON va.client_id = c.id INNER JOIN vehicles v ON va.vehicle_id = v.id ORDER BY va.assigned_at DESC LIMIT ? OFFSET ?');
+        $stmt->execute([$per_page, $offset]);
+    }
     $assignments = $stmt->fetchAll();
 } catch (Exception $e) {
     $error = 'Error loading assignments: ' . $e->getMessage();
     $assignments = [];
 }
 
-require_once dirname(__DIR__) . '/includes/header.php';
+require_once __DIR__ . '/../includes/header.php';
 ?>
 
 <div class="main-container">
-    <?php require_once dirname(__DIR__) . '/includes/navbar.php'; ?>
+    <?php require_once __DIR__ . '/../includes/navbar.php'; ?>
     
     <div class="content-wrapper">
-        <?php require_once dirname(__DIR__) . '/includes/sidebar.php'; ?>
+        <?php require_once __DIR__ . '/../includes/sidebar.php'; ?>
         
         <div class="main-content">
             <!-- Page Header -->
@@ -192,5 +192,5 @@ require_once dirname(__DIR__) . '/includes/header.php';
         </div>
     </div>
 
-    <?php require_once dirname(__DIR__) . '/includes/footer.php'; ?>
+    <?php require_once __DIR__ . '/../includes/footer.php'; ?>
 </div>
