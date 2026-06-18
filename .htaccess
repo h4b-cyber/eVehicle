@@ -1,0 +1,56 @@
+# Apache URL Rewrite and Security Configuration
+
+# Enable mod_rewrite
+RewriteEngine On
+
+# Set base directory
+RewriteBase /eVehicle/
+
+# Prevent direct access to certain files
+<FilesMatch "^\.|\.php$|\.sql$">
+    Order Deny,Allow
+    Deny from all
+</FilesMatch>
+
+# Allow access to index.php
+<FilesMatch "^index\.php$">
+    Order Allow,Deny
+    Allow from all
+</FilesMatch>
+
+# Prevent directory listing
+Options -Indexes
+
+# Security headers
+Header set X-Content-Type-Options "nosniff"
+Header set X-Frame-Options "SAMEORIGIN"
+Header set X-XSS-Protection "1; mode=block"
+Header set Strict-Transport-Security "max-age=31536000; includeSubDomains"
+
+# Compression
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/html text/plain text/xml text/css text/javascript application/javascript
+</IfModule>
+
+# Caching
+<IfModule mod_expires.c>
+    ExpiresActive On
+    ExpiresByType text/css "access plus 1 month"
+    ExpiresByType text/javascript "access plus 1 month"
+    ExpiresByType application/javascript "access plus 1 month"
+    ExpiresByType image/jpeg "access plus 1 month"
+    ExpiresByType image/gif "access plus 1 month"
+    ExpiresByType image/png "access plus 1 month"
+</IfModule>
+
+# Disable access to config files
+<FilesMatch "^(config|database|includes)">
+    Order Deny,Allow
+    Deny from all
+</FilesMatch>
+
+# PHP Security Settings
+php_value upload_max_filesize 50M
+php_value post_max_size 50M
+php_value memory_limit 256M
+php_value max_execution_time 300
